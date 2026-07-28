@@ -1,9 +1,9 @@
 # Changelog
 
-## *arg* (development version)
+## *arg* 0.2.1
 
 - [`arg_or()`](https://ngreifer.github.io/arg/reference/arg_or.md) now
-  runs much faster when some conditions fails and others pass.
+  runs much faster when some conditions fail and others pass.
 
 - Fixed bug in nested
   [`arg_or()`](https://ngreifer.github.io/arg/reference/arg_or.md)/[`arg_and()`](https://ngreifer.github.io/arg/reference/arg_or.md)
