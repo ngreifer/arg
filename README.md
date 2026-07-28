@@ -14,8 +14,8 @@ status](https://www.r-pkg.org/badges/version/arg?color=fe423b)](https://CRAN.R-p
 
 *arg* produces nice, clean error messages for checking function
 arguments in R packages. I developed *arg* because I often found myself
-writing the same error messages in my packages, and I wasn’t satisfied
-with the other similar R packages available. *arg* uses
+repeatedly writing the same error messages in my packages, and I wasn’t
+satisfied with the other similar R packages available. *arg* uses
 [*cli*](https://cli.r-lib.org/) to produce clean and clear errors
 without requiring much programming from the developer. These messages
 are designed to be clear to the user, avoiding complicated language.
@@ -64,7 +64,7 @@ arg_or(z,
 
 *arg* is meant to be friendly to the developer and the user:
 implementing and chaining together checks are simple, and the error
-message produced are clean, pretty, and easy to understand for
+messages produced are clean, pretty, and easy to understand for
 non-programmers. Consider the following example, where we check an
 argument (`vcov`) for validity. Below we compare the *checkmate*
 approach and the *arg* approach. As a user, which would you prefer to
@@ -149,7 +149,7 @@ install.packages("arg")
 ## Related packages
 
 *arg* serves a similar function to other existing packages. These
-packages may be better for your purposes and may optimize other criteria
+packages may be better for your purposes and optimize other criteria
 that you might prefer:
 
 - [*assertions*](https://selkamand.github.io/assertions/)
