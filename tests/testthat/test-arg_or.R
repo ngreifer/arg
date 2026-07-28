@@ -32,7 +32,7 @@ test_that("arg_and() passes only if x satisfies every check", {
 })
 
 test_that("arg_and() marks passed checks with a tick and failed checks with a cross", {
-  withr::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
+  rlang::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
   # The two passing checks share a prefix and status, so they group onto one
   # ticked line; the failing check is a separate crossed line.
   g <- function(z) arg_and(z, arg_counts, arg_length(len = 2), arg_lt(bound = 5))
@@ -88,7 +88,7 @@ test_that("arg_or() wrapping a single nested arg_or() unwraps to that nested mes
   # two-bullet "At least one of ..." message. Because it is the outer arg_or()'s
   # sole check, the outer call unwraps to that nested message directly (no
   # redundant double header), keeping the two bullets delineated.
-  withr::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
+  rlang::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
   bull <- cli::symbol$bullet
 
   f <- function(z) {
@@ -137,7 +137,7 @@ test_that("deeply nested and/or renders as a clean cascade under non-UTF-8 outpu
   # those glyphs are ordinary letters (tick = "v", cross = "x"), so ordinary
   # words like "non-negative" got shredded. The structured-node renderer never
   # re-parses rendered strings, so words stay intact and the cascade is clean.
-  withr::local_options(cli.unicode = FALSE, cli.num_colors = 1, width = 200)
+  rlang::local_options(cli.unicode = FALSE, cli.num_colors = 1, width = 200)
 
   h <- function(z) {
     arg_or(z,
@@ -174,7 +174,7 @@ test_that("alternating arg_and()/arg_or() nesting renders as an indented cascade
   # header, ticks/crosses (arg_and) or bullets (arg_or), and 2-space-per-level
   # indentation. A passing nested check (the first arg_or here) collapses to a
   # single ticked summary line.
-  withr::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
+  rlang::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
   tick <- cli::symbol$tick
   cross <- cli::symbol$cross
   bull <- cli::symbol$bullet
@@ -206,7 +206,7 @@ test_that("bullet glyphs match a native cli condition's styling (theme-aware, no
   # The tick/cross/bullet glyphs are sourced from cli itself, so they must be
   # byte-identical to the glyphs a standard cli::cli_abort() emits for the
   # "v"/"x"/"*" bullets -- under the active colour/unicode/theme settings.
-  withr::local_options(cli.unicode = TRUE, cli.num_colors = 256, width = 200)
+  rlang::local_options(cli.unicode = TRUE, cli.num_colors = 256, width = 200)
 
   # The glyphs cli renders for a real condition.
   native <- rlang::catch_cnd(cli::cli_abort(c("H", "v" = "a", "x" = "b", "*" = "c")))
@@ -235,7 +235,7 @@ test_that("bullet glyphs match a native cli condition's styling (theme-aware, no
 })
 
 test_that("render_block() lays out nodes with per-level glyphs and indentation", {
-  withr::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
+  rlang::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
   tick <- cli::symbol$tick
   cross <- cli::symbol$cross
   bull <- cli::symbol$bullet
@@ -313,7 +313,7 @@ test_that("render_inline() collapses a node to a single readable sentence", {
 })
 
 test_that("arg_or() uses semicolons to separate combined items that contain commas", {
-  withr::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
+  rlang::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
 
   # arg_cov()'s message ("a square, symmetric, numeric matrix") contains commas,
   # so the three merged alternatives are separated with semicolons rather than
@@ -341,7 +341,7 @@ test_that("arg_or() uses semicolons to separate combined items that contain comm
 })
 
 test_that("arg_and() groups same-status checks that share a prefix into one line", {
-  withr::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
+  rlang::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
   tick <- cli::symbol$tick
   cross <- cli::symbol$cross
 

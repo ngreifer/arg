@@ -128,7 +128,7 @@ test_that("make_fail() preserves a passing nested arg_and() check's tick-mark me
 })
 
 test_that("a passing nested check's tick-mark message survives alongside grouped failing checks", {
-  withr::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
+  rlang::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
   # The passing arg_or() collapses to one ticked line; the two failing checks
   # share a prefix and the same (failing) status, so they group into one crossed
   # line.

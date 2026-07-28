@@ -47,7 +47,7 @@ test_that("when_supplied() and when_not_null() propagate an internal error raise
 })
 
 test_that("when_supplied()/when_not_null() preserve the indented cascade of a nested compound check", {
-  withr::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
+  rlang::local_options(cli.unicode = TRUE, cli.num_colors = 1, width = 200)
   tick <- cli::symbol$tick
   cross <- cli::symbol$cross
   bull <- cli::symbol$bullet
