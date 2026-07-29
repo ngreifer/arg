@@ -73,7 +73,7 @@ when_supplied <- function(x, ..., .arg = rlang::caller_arg(x), .call) {
 
       if (inherits(cnd, "error")) {
         prefix <- cli::format_inline("When {.arg {(.arg)}} is supplied,")
-        .emit_when_error(cnd, prefix, .call, environment())
+        .emit_when_error(cnd, prefix, .arg, .call, environment())
       }
     }
   }
@@ -101,7 +101,7 @@ when_not_null <- function(x, ..., .arg = rlang::caller_arg(x), .call) {
 
       if (inherits(cnd, "error")) {
         prefix <- cli::format_inline("When {.arg {(.arg)}} is not {.val {list(NULL)}},")
-        .emit_when_error(cnd, prefix, .call, environment())
+        .emit_when_error(cnd, prefix, .arg, .call, environment())
       }
     }
   }
@@ -111,16 +111,26 @@ when_not_null <- function(x, ..., .arg = rlang::caller_arg(x), .call) {
 # supplied, ..."). A single-line message goes through err() (capitalize + add a
 # period); a multi-line cascade (from a nested arg_and()/arg_or()) is emitted
 # verbatim with use_cli_format = FALSE so its indentation is preserved.
-.emit_when_error <- function(cnd, prefix, .call, .frame) {
+.emit_when_error <- function(cnd, prefix, .arg, .call, .frame) {
   if (rlang::is_missing(.call)) {
     .call <- .pkg_caller_call()
   }
 
-  lines <- conditionMessage(cnd) |>
-    cli::ansi_strsplit("\n") |>
-    unlist(recursive = FALSE)
+  node <- cnd[["arg_node"]]
 
-  lines[1L] <- paste(prefix, ansi_lower_first(lines[1L]))
+  lines <- if (is_not_null(node)) {
+    # Re-render the cascade with the prefix joined to its header before wrapping,
+    # rather than pasting it onto a line that has already been wrapped without it.
+    render_block(node, .arg, width = .cnd_width(), prefix = prefix)
+  }
+  else {
+    msg <- conditionMessage(cnd) |>
+      cli::ansi_strsplit("\n") |>
+      unlist(recursive = FALSE)
+
+    msg[1L] <- paste(prefix, ansi_lower_first(msg[1L]))
+    msg
+  }
 
   if (is_scalar(lines)) {
     err(lines, .call = .call, .envir = .frame)
