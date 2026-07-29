@@ -107,8 +107,10 @@ when_not_null(
   )
 )
 #> Error:
-#> ! When `vcov` is not NULL, at least one of the following conditions must be met:
-#> • `vcov` must be a function; a one-sided formula; or a square, symmetric, numeric matrix
+#> ! When `vcov` is not NULL, at least one of the following conditions must
+#>   be met:
+#> • `vcov` must be a function; a one-sided formula; or a square, symmetric,
+#>   numeric matrix
 #> • `vcov` must be a string and one of "HC0", "HC1", or "HC2"
 ```
 

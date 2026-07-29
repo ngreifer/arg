@@ -110,5 +110,5 @@ try(arg_lte(z, 2)) # No error
 
 w <- "A"
 try(arg_lte(w, 2)) # Error: wrong type
-#> Error : `w` must be comparable to 2 and be less than or equal to 2.
+#> Error : `w` must be less than or equal to 2.
 ```

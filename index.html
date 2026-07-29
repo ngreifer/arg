@@ -141,8 +141,10 @@
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Error:</span></span>
-<span><span class="co">#&gt; ! When `vcov` is not NULL, at least one of the following conditions must be met:</span></span>
-<span><span class="co">#&gt; • `vcov` must be a function; a one-sided formula; or a square, symmetric, numeric matrix</span></span>
+<span><span class="co">#&gt; ! When `vcov` is not NULL, at least one of the following conditions must</span></span>
+<span><span class="co">#&gt;   be met:</span></span>
+<span><span class="co">#&gt; • `vcov` must be a function; a one-sided formula; or a square, symmetric,</span></span>
+<span><span class="co">#&gt;   numeric matrix</span></span>
 <span><span class="co">#&gt; • `vcov` must be a string and one of "HC0", "HC1", or "HC2"</span></span></code></pre></div>
 <p>Of course, there are some costs to this, notably speed, which is optimized by other argument checking packages like <em>checkmate</em>.</p>
 <p><em>arg</em> is meant to be used inside other R packages. Its error-throwing function <code><a href="reference/err.html">err()</a></code> (a wrapper for <code><a href="https://rlang.r-lib.org/reference/abort.html" class="external-link">rlang::abort()</a></code>) automatically includes the relevant (user-facing) function in its error message.</p>

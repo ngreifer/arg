@@ -14,6 +14,12 @@
   and
   [`when_supplied()`](https://ngreifer.github.io/arg/reference/when_supplied.md).
 
+- The multi-line errors produced by nested
+  [`arg_or()`](https://ngreifer.github.io/arg/reference/arg_or.md)/[`arg_and()`](https://ngreifer.github.io/arg/reference/arg_or.md)
+  now wrap at the console width, exactly as *cli* wraps a single-line
+  error message, with continuation lines indented under the text they
+  continue.
+
 ## *arg* 0.2.0
 
 CRAN release: 2026-07-15

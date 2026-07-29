@@ -116,7 +116,8 @@ g <- function(z) {
 try(g(c(1, 2)))     # No error
 try(g(c(1, 7)))     # Error: not < 5
 #> Error : All of the following conditions must be met:
-#> ✔ `z` must be a vector of counts (non-negative whole numeric values) and must have length 2
+#> ✔ `z` must be a vector of counts (non-negative whole numeric values) and must
+#>   have length 2
 #> ✖ Each element of `z` must be less than 5
 try(g(c(1.1, 2.1))) # Error: not counts
 #> Error : All of the following conditions must be met:
@@ -130,7 +131,8 @@ try(g(4))           # Error: not length 2
 #> ✔ Each element of `z` must be less than 5
 try(g("bad"))       # Error: no criteria satisfied
 #> Error : All of the following conditions must be met:
-#> ✖ `z` must be a vector of counts (non-negative whole numeric values) and comparable to 5 and be less than 5
+#> ✖ `z` must be a vector of counts (non-negative whole numeric values) and less
+#>   than 5
 #> ✖ `z` must have length 2
 
 # Chaining together `arg_and()` and `arg_or()`
@@ -156,7 +158,7 @@ try(h(7))   # Error: not < 5
 try(h("d")) # Error: not in "a", "b", or "c"
 #> Error : At least one of the following conditions must be met:
 #> • `z` must be NA
-#> • `z` must be a count (a non-negative whole number) and comparable to 5 and be less than 5
+#> • `z` must be a count (a non-negative whole number) and less than 5
 #> • All of the following conditions must be met:
 #>   ✔ `z` must be a string
 #>   ✖ `z` must be one of "a", "b", or "c"

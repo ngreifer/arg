@@ -49,6 +49,7 @@
 <ul><li><p><code><a href="../reference/arg_or.html">arg_or()</a></code> now runs much faster when some conditions fail and others pass.</p></li>
 <li><p>Fixed bug in nested <code><a href="../reference/arg_or.html">arg_or()</a></code>/<code><a href="../reference/arg_or.html">arg_and()</a></code> introduced in previous version. Such errors render much more cleanly.</p></li>
 <li><p>Nested errors are formatted more cleanly when used with <code><a href="../reference/when_supplied.html">when_not_null()</a></code> and <code><a href="../reference/when_supplied.html">when_supplied()</a></code>.</p></li>
+<li><p>The multi-line errors produced by nested <code><a href="../reference/arg_or.html">arg_or()</a></code>/<code><a href="../reference/arg_or.html">arg_and()</a></code> now wrap at the console width, exactly as <em>cli</em> wraps a single-line error message, with continuation lines indented under the text they continue.</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="arg-020">
