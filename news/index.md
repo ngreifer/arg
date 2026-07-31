@@ -2,6 +2,8 @@
 
 ## *arg* 0.2.1
 
+CRAN release: 2026-07-30
+
 - [`arg_or()`](https://ngreifer.github.io/arg/reference/arg_or.md) now
   runs much faster when some conditions fail and others pass.
 
