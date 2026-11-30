@@ -84,19 +84,24 @@ try(arg_count(count))        # No error
 try(arg_number(whole))       # No error
 try(arg_whole_number(whole)) # No error
 try(arg_count(whole))        # Error: negatives not allowed
-#> Error : `whole` must be a count (a non-negative whole number).
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `whole` must be a count (a non-negative whole number).
 
 try(arg_number(num))       # No error
 try(arg_whole_number(num)) # Error: not a whole number
-#> Error : `num` must be a whole number.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `num` must be a whole number.
 try(arg_count(num))        # Error: not a count
-#> Error : `num` must be a count (a non-negative whole number).
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `num` must be a count (a non-negative whole number).
 
 nums <- c(0, .5, 1)
 
 try(arg_number(nums))  # Error: not a single number
-#> Error : `nums` must be a single number.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `nums` must be a single number.
 try(arg_numeric(nums)) # No error
 try(arg_counts(nums))  # Error: not counts
-#> Error : `nums` must be a vector of counts (non-negative whole numeric values).
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `nums` must be a vector of counts (non-negative whole numeric values).
 ```

@@ -69,17 +69,20 @@ not_form <- 1:3
 try(arg_formula(form1))    # No error
 try(arg_formula(form2))    # No error
 try(arg_formula(not_form)) # Error: not a formula
-#> Error : `not_form` must be a formula.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `not_form` must be a formula.
 
 try(arg_formula(form1,
                 one_sided = TRUE)) # No error
 try(arg_formula(form2,
                 one_sided = TRUE)) # Error, not one-sided
-#> Error : `form2` must be a one-sided formula.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `form2` must be a one-sided formula.
 
 try(arg_formula(form1,
                 one_sided = FALSE)) # Error, only one-sided
-#> Error : `form1` must be a two-sided formula.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `form1` must be a two-sided formula.
 try(arg_formula(form2,
                 one_sided = FALSE)) # No error
 ```

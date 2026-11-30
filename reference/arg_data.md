@@ -100,34 +100,43 @@ nul <- NULL
 try(arg_atomic(vec))
 try(arg_atomic(mat))
 try(arg_atomic(dat))
-#> Error : `dat` must be an atomic vector.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `dat` must be an atomic vector.
 try(arg_atomic(lis))
-#> Error : `lis` must be an atomic vector.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `lis` must be an atomic vector.
 try(arg_atomic(nul))
-#> Error : `nul` must be an atomic vector.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `nul` must be an atomic vector.
 
 # arg_vector
 try(arg_vector(vec))
 try(arg_vector(mat))
-#> Error : `mat` must be a vector.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `mat` must be a vector.
 
 # arg_matrix
 try(arg_matrix(vec))
-#> Error : `vec` must be a matrix.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `vec` must be a matrix.
 try(arg_matrix(mat))
 try(arg_matrix(dat))
-#> Error : `dat` must be a matrix.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `dat` must be a matrix.
 
 # arg_data.frame
 try(arg_data.frame(vec))
-#> Error : `vec` must be a data frame.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `vec` must be a data frame.
 try(arg_data.frame(mat))
-#> Error : `mat` must be a data frame.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `mat` must be a data frame.
 try(arg_data.frame(dat))
 
 # arg_data
 try(arg_data(vec))
-#> Error : `vec` must be a data frame or matrix.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `vec` must be a data frame or matrix.
 try(arg_data(mat))
 try(arg_data(dat))
 ```

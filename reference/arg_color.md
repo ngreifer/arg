@@ -52,7 +52,10 @@ Returns `NULL` invisibly if an error is not thrown.
 
 A color specification is considered valid if
 [`grDevices::col2rgb()`](https://rdrr.io/r/grDevices/col2rgb.html)
-returns a matrix when applied to it.
+returns a matrix without a warning when applied to it. Numbers outside
+the range of integers (e.g., `Inf`), which
+[`col2rgb()`](https://rdrr.io/r/grDevices/col2rgb.html) converts to
+transparent with a warning, are not valid.
 
 ## See also
 

@@ -1,5 +1,63 @@
 # Changelog
 
+## *arg* (development version)
+
+- Fixed a bug in which errors, warnings, and messages from *arg* did not
+  report the call to the user-facing function of the package that raised
+  them when they were raised in internal code reached through a base
+  function like [`lapply()`](https://rdrr.io/r/base/lapply.html) or
+  [`do.call()`](https://rdrr.io/r/base/do.call.html), a closure, or an
+  S3 method, or when the user-facing function was created by
+  [`Vectorize()`](https://rdrr.io/r/base/Vectorize.html).
+
+- Errors, warnings, and messages raised in an S3 method reached by
+  dispatch now report the call to the generic (e.g.,
+  [`summary()`](https://rdrr.io/r/base/summary.html)) rather than to the
+  method (e.g., `summary.foo()`).
+
+- Fixed a bug in
+  [`arg_or()`](https://ngreifer.github.io/arg/reference/arg_or.md),
+  [`arg_and()`](https://ngreifer.github.io/arg/reference/arg_or.md),
+  [`when_supplied()`](https://ngreifer.github.io/arg/reference/when_supplied.md),
+  and
+  [`when_not_null()`](https://ngreifer.github.io/arg/reference/when_supplied.md)
+  in which check functions were looked up from *arg*’s namespace rather
+  than where the checks were written, so a check defined inside a
+  function or internal to another package was reported as not found.
+
+- Fixed a bug in
+  [`arg_and()`](https://ngreifer.github.io/arg/reference/arg_or.md) in
+  which a passing check whose arguments refer to variables in the
+  calling function was described by an “object not found” error.
+
+- Fixed a bug in
+  [`arg_or()`](https://ngreifer.github.io/arg/reference/arg_or.md) and
+  [`arg_and()`](https://ngreifer.github.io/arg/reference/arg_or.md) in
+  which a warning or message raised while evaluating `x` or while
+  running a check caused the check to pass. Warnings and messages are
+  now shown once, and an error raised while evaluating `x` is raised as
+  it is by a single check.
+
+- [`arg_no_NA()`](https://ngreifer.github.io/arg/reference/arg_no_NA.md),
+  [`arg_all_NA()`](https://ngreifer.github.io/arg/reference/arg_no_NA.md),
+  and
+  [`arg_unique()`](https://ngreifer.github.io/arg/reference/arg_unique.md)
+  no longer throw an uninformative error or warning when `x` is not a
+  vector (e.g., a function or a formula).
+  [`arg_no_NA()`](https://ngreifer.github.io/arg/reference/arg_no_NA.md)
+  also no longer says that a data frame with one column “must not be
+  NA”.
+
+- [`arg_colnamed()`](https://ngreifer.github.io/arg/reference/arg_named.md)
+  no longer throws an uninformative error for 1-D arrays, such as
+  one-way tables.
+
+- [`arg_color()`](https://ngreifer.github.io/arg/reference/arg_color.md)
+  and its variants now reject numbers outside the range of integers
+  (e.g., `Inf`), which
+  [`grDevices::col2rgb()`](https://rdrr.io/r/grDevices/col2rgb.html)
+  converts to transparent with a warning.
+
 ## *arg* 0.2.1
 
 CRAN release: 2026-07-30

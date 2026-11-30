@@ -61,14 +61,17 @@ to specifically test that an object's length is or is not 0.
 obj <- 1:4
 
 try(arg_length(obj, 1))
-#> Error : `obj` must have length 1.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `obj` must have length 1.
 try(arg_length(obj, 4))
 try(arg_length(obj, c(1, 4)))
 
 # These test the same thing:
 try(arg_length(obj, c(0:3)))
-#> Error : `obj` must have length 0, 1, 2, or 3.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `obj` must have length 0, 1, 2, or 3.
 try(when_not_null(obj,
                   arg_length(1:3)))
-#> Error : When `obj` is not NULL, `obj` must have length 1, 2, or 3.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   When `obj` is not NULL, `obj` must have length 1, 2, or 3.
 ```

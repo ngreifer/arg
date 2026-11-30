@@ -92,23 +92,29 @@ try(arg_between(z, c(1, 3))) # No error
 try(arg_between(z, c(1, 2))) # No error
 try(arg_between(z, c(1, 2),
                 inclusive = FALSE)) # Error
-#> Error : `z` must be between 1 and 2 (exclusive).
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `z` must be between 1 and 2 (exclusive).
 try(arg_between(z, c(1, 2),
                 inclusive = c(TRUE, FALSE))) # Error
-#> Error : `z` must be greater than or equal to 1 and less than 2.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `z` must be greater than or equal to 1 and less than 2.
 
 try(arg_gt(z, 0))  # No error
 try(arg_gt(z, 2))  # Error
-#> Error : `z` must be greater than 2.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `z` must be greater than 2.
 try(arg_gte(z, 2)) # No error
 
 try(arg_lt(z, 0))  # Error
-#> Error : `z` must be negative.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `z` must be negative.
 try(arg_lt(z, 2))  # Error
-#> Error : `z` must be less than 2.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `z` must be less than 2.
 try(arg_lte(z, 2)) # No error
 
 w <- "A"
 try(arg_lte(w, 2)) # Error: wrong type
-#> Error : `w` must be less than or equal to 2.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `w` must be less than or equal to 2.
 ```

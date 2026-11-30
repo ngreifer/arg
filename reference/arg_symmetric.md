@@ -126,19 +126,23 @@ cor_mat <- cor(mat)                 # Correlation
 dist_mat <- as.matrix(dist(mat))    # Distance
 
 try(arg_symmetric(mat))     # Error: not square
-#> Error : `mat` must be a square, symmetric, numeric matrix.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `mat` must be a square, symmetric, numeric matrix.
 try(arg_symmetric(sym_mat)) # No error
 
 try(arg_cov(sym_mat)) # Error: diagonal must be non-negative
-#> Error : `sym_mat` must be a square, symmetric matrix with non-negative values on
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `sym_mat` must be a square, symmetric matrix with non-negative values on
 #> the diagonal.
 try(arg_cov(cov_mat)) # No error
 
 try(arg_cor(cov_mat)) # Error: values must be in [-1, 1]
-#> Error : All values in `cov_mat` must be between -1 and 1.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   All values in `cov_mat` must be between -1 and 1.
 try(arg_cor(cor_mat)) # No error
 
 try(arg_distance(cor_mat))  # Error: diagonal must be 0
-#> Error : `cor_mat` must be a square, symmetric matrix with zeros on the diagonal.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `cor_mat` must be a square, symmetric matrix with zeros on the diagonal.
 try(arg_distance(dist_mat)) # No error
 ```

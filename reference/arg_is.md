@@ -80,12 +80,15 @@ obj <- structure(list(1),
 try(arg_is(obj, "test"))            # No error
 try(arg_is(obj, c("test", "quiz"))) # No error
 try(arg_is(obj, "quiz"))            # Error
-#> Error : `obj` must inherit from class <quiz>.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `obj` must inherit from class <quiz>.
 
 try(arg_is_not(obj, "test"))            # Error
-#> Error : `obj` must not inherit from class <test>.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `obj` must not inherit from class <test>.
 try(arg_is_not(obj, c("test", "quiz"))) # Error
-#> Error : `obj` must not inherit from class <test/quiz>.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `obj` must not inherit from class <test/quiz>.
 try(arg_is_not(obj, "quiz"))            # No error
 
 # Multiple classes
@@ -94,13 +97,15 @@ obj2 <- structure(list(1),
 
 try(arg_is(obj2, c("test", "quiz")))     # No error
 try(arg_is_not(obj2, c("test", "quiz"))) # Error
-#> Error : `obj2` must not inherit from class <test/quiz>.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `obj2` must not inherit from class <test/quiz>.
 
 ## Require argument to be of multiple classes
 try(arg_and(obj2,
             arg_is("test"),
             arg_is("quiz")))
-#> Error : All of the following conditions must be met:
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   All of the following conditions must be met:
 #> ✔ `obj2` must inherit from class <test>
 #> ✖ `obj2` must inherit from class <quiz>
 
@@ -109,6 +114,7 @@ try(arg_and(obj2,
 try(arg_or(obj2,
            arg_is_not("test"),
            arg_is_not("essay")))
-#> Error : `obj2` must not inherit from class <test> or must not inherit from class
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `obj2` must not inherit from class <test> or must not inherit from class
 #> <essay>.
 ```

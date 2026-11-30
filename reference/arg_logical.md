@@ -64,13 +64,16 @@ try(arg_logical(obj)) # No error
 obj <- c(TRUE, FALSE)
 
 try(arg_flag(obj))    # Error: must be a scalar
-#> Error : `obj` must be a single logical value (TRUE or FALSE).
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `obj` must be a single logical value (TRUE or FALSE).
 try(arg_logical(obj)) # No error
 
 obj <- 1L
 
 try(arg_flag(obj))    # Error must be logical
-#> Error : `obj` must be a logical value (TRUE or FALSE).
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `obj` must be a logical value (TRUE or FALSE).
 try(arg_logical(obj)) # Error must be logical
-#> Error : `obj` must be a logical vector.
+#> Error in evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler) : 
+#>   `obj` must be a logical vector.
 ```
