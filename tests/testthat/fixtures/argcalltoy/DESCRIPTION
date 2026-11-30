@@ -1,0 +1,6 @@
+Package: argcalltoy
+Version: 0.0.1
+Title: Toy Package for Testing the Call Reported by 'arg'
+Description: Calls 'arg' functions from internal code reached in different ways.
+License: GPL-2
+Encoding: UTF-8

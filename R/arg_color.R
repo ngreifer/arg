@@ -6,7 +6,7 @@
 #' @inheritParams arg_is
 #'
 #' @details
-#' A color specification is considered valid if [grDevices::col2rgb()] returns a matrix when applied to it.
+#' A color specification is considered valid if [grDevices::col2rgb()] returns a matrix without a warning when applied to it. Numbers outside the range of integers (e.g., `Inf`), which `col2rgb()` converts to transparent with a warning, are not valid.
 #'
 #' @inherit arg_is return
 #'

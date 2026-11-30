@@ -582,3 +582,118 @@ test_that("when_supplied()/when_not_null() wrap their prefix into the header", {
   # The bullets below the header are untouched by the prefix.
   expect_true(any(grepl("^• All of the following", lines)))
 })
+
+# Collect the messages of the warnings raised while evaluating `expr`, along
+# with the error it raises (if any)
+catch_warnings <- function(expr) {
+  warns <- character()
+
+  cnd <- withCallingHandlers(
+    rlang::catch_cnd(expr, classes = "error"),
+    warning = function(w) {
+      warns <<- c(warns, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+
+  list(error = cnd, warnings = warns)
+}
+
+test_that("arg_or() and arg_and() check x when evaluating it raises a warning", {
+  f <- function(z) arg_or(z, arg_string, arg_flag)
+  g <- function(z) arg_and(z, arg_string, arg_flag)
+
+  # as.numeric("a") is NA_real_ with a warning; neither check is satisfied
+  out <- catch_warnings(f(as.numeric("a")))
+  expect_s3_class(out$error, "rlang_error")
+  expect_match(conditionMessage(out$error), "must be a string or a logical value",
+               fixed = TRUE)
+  expect_identical(out$warnings, "NAs introduced by coercion")
+
+  out <- catch_warnings(g(as.numeric("a")))
+  expect_s3_class(out$error, "rlang_error")
+  expect_identical(out$warnings, "NAs introduced by coercion")
+})
+
+test_that("arg_or() and arg_and() pass on an error raised while evaluating x", {
+  f <- function(z) arg_or(z, arg_string, arg_flag)
+  g <- function(z) arg_and(z, arg_string, arg_flag)
+
+  expect_error(f(stop("boom")), "^boom$")
+  expect_error(g(stop("boom")), "^boom$")
+})
+
+test_that("arg_or() and arg_and() fail when a failing check warns or messages first", {
+  chk_warn <- function(x, .arg, .call) {
+    warning("odd value")
+    err("{.arg {(.arg)}} is bad")
+  }
+  chk_msg <- function(x, .arg, .call) {
+    message("a note")
+    err("{.arg {(.arg)}} is bad")
+  }
+
+  f <- function(z) arg_or(z, chk_warn, arg_flag)
+  out <- catch_warnings(f(1))
+  expect_match(conditionMessage(out$error), "`z` is bad or must be a logical value",
+               fixed = TRUE)
+  # Emitted once, by the first evaluation of the checks, not again when the
+  # error message is built
+  expect_identical(out$warnings, "odd value")
+
+  g <- function(z) arg_and(z, chk_warn, arg_number)
+  out <- catch_warnings(g(1))
+  expect_match(conditionMessage(out$error), "`z` is bad", fixed = TRUE)
+  expect_identical(out$warnings, "odd value")
+
+  h <- function(z) arg_or(z, chk_msg, arg_flag)
+  expect_message(expect_error(h(1), "`z` is bad or must be", fixed = TRUE),
+                 "a note")
+})
+
+test_that("arg_or() passes a check that warns and then passes, with the warning shown", {
+  chk_warn_pass <- function(x, .arg, .call) {
+    warning("odd value")
+    invisible()
+  }
+
+  f <- function(z) arg_or(z, arg_flag, chk_warn_pass)
+  out <- catch_warnings(f(1))
+  expect_null(out$error)
+  expect_identical(out$warnings, "odd value")
+})
+
+test_that("arg_or() and arg_and() find a check function defined where they are called", {
+  chk_pos <- function(x, .arg, .call) {
+    if (!is.numeric(x) || any(x <= 0)) {
+      err("{.arg {(.arg)}} must be positive")
+    }
+  }
+
+  f <- function(z) arg_or(z, chk_pos, arg_string)
+  expect_no_condition(f(1))
+  expect_no_condition(f("a"))
+  expect_error(f(-1), "must be positive", fixed = TRUE)
+  expect_no_match(conditionMessage(rlang::catch_cnd(f(-1))), "not found", fixed = TRUE)
+
+  g <- function(z) arg_and(z, chk_pos, arg_count)
+  expect_no_condition(g(1))
+  expect_error(g(-1), "must be positive", fixed = TRUE)
+  expect_no_match(conditionMessage(rlang::catch_cnd(g(-1))), "not found", fixed = TRUE)
+})
+
+test_that("arg_and() describes a passing check that uses variables local to its caller", {
+  # The message for a passing check is built by make_fail(), which evaluates
+  # the check's other arguments where the check was written
+  f <- function(z, lo = 0, hi = 1) arg_and(z, arg_count, arg_between(c(lo, hi)))
+  msg <- conditionMessage(rlang::catch_cnd(f(.5)))
+  expect_match(msg, "must be between 0 and 1", fixed = TRUE)
+  expect_no_match(msg, "not found", fixed = TRUE)
+
+  g <- function(z, lo = 0, hi = 1) {
+    arg_and(z, arg_count, arg_or(arg_null, arg_between(c(lo, hi))))
+  }
+  msg <- conditionMessage(rlang::catch_cnd(g(.5)))
+  expect_match(msg, "between 0 and 1", fixed = TRUE)
+  expect_no_match(msg, "not found", fixed = TRUE)
+})

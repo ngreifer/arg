@@ -141,43 +141,42 @@ msg <- function(m, .call, .envir = rlang::caller_env(), ...) {
   m
 }
 
+# Find the call to the user-facing function of the package that called arg, so
+# conditions are reported as coming from it. Each frame is labeled with the
+# namespace its function was defined in; topenv() is used so that anonymous
+# functions and closures returned by function factories are labeled with their
+# package. Walking outward from arg's own frames, the first package frame starts
+# a block that continues through frames of that package, arg, and base packages
+# (so internal code reached through lapply(), do.call(), tryCatch(), etc. stays
+# in the block). The outermost frame in the block whose function is exported or
+# a registered S3 method is returned, or NULL if there is none; a method reached
+# by S3 dispatch is reported as a call to its generic.
 .pkg_caller_call <- function() {
   nf <- sys.nframe()
 
   arg <- utils::packageName()
 
   .pkg_names <- character(nf)
-  pkg_name <- NULL
 
-  # Get packages names for all calls in the stack
+  # Get package names for all calls in the stack
   for (i in seq_len(nf)) {
     fn <- sys.function(i)
 
-    if (!is.function(fn)) {
+    if (!is.function(fn) || is.primitive(fn)) {
       next
     }
 
-    env <- environment(fn)
-
-    if (identical(env, globalenv())) {
-      next
-    }
-
-    .pkg_names[i] <- environmentName(env)
+    .pkg_names[i] <- environment(fn) |>
+      topenv() |>
+      environmentName()
   }
 
-  .pkg_ignore <- c("", arg, "rlang", "base")
-
-  if (all(.pkg_names %in% .pkg_ignore)) {
-    return(NULL)
-  }
-
-  # Find block of arg, then block of other package; that
-  # package's namespace is searched
+  .pkg_transparent <- c("", arg, "rlang", "base", "stats", "utils", "methods")
 
   arg_passed <- FALSE
-  fn_ind <- NULL
   pkg_name <- NULL
+  pkg_funs <- NULL
+  out_ind <- NULL
 
   for (i in seq(nf, 1L)) {
     if (!arg_passed) {
@@ -188,41 +187,56 @@ msg <- function(m, .call, .envir = rlang::caller_env(), ...) {
       next
     }
 
-    if (is_null(fn_ind)) {
-      if (!.pkg_names[i] %in% .pkg_ignore) {
-        fn_ind <- i
+    n <- rlang::call_name(sys.call(i))
+
+    if (.pkg_names[i] %in% .pkg_transparent) {
+      # An exported function created by a function factory in base (e.g.,
+      # Vectorize()) is labeled with base; it is recognized by being identical
+      # to the exported function
+      if (is_not_null(pkg_name) && is_not_null(n) && n %in% pkg_funs &&
+          identical(sys.function(i),
+                    get0(n, envir = asNamespace(pkg_name), inherits = FALSE))) {
+        out_ind <- i
       }
 
       next
     }
 
-    if (.pkg_names[i] != .pkg_names[fn_ind]) {
+    if (is_null(pkg_name)) {
+      pkg_name <- .pkg_names[i]
+
+      # Functions defined in the global environment (user code) or anywhere
+      # else outside a loaded namespace end the search
+      if (!isNamespaceLoaded(pkg_name)) {
+        return(NULL)
+      }
+
+      pkg_funs <- c(getNamespaceExports(pkg_name),
+                    .getNamespaceInfo(asNamespace(pkg_name), "S3methods")[, 3L])
+    }
+    else if (.pkg_names[i] != pkg_name) {
       break
     }
 
-    fn_ind <- i
+    if (is_not_null(n) && n %in% pkg_funs) {
+      out_ind <- i
+    }
   }
 
-  if (is_null(fn_ind)) {
+  if (is_null(out_ind)) {
     return(NULL)
   }
 
-  pkg_name <- .pkg_names[fn_ind]
+  out <- sys.call(out_ind)
 
-  pkg_funs <- c(getNamespaceExports(pkg_name),
-                .getNamespaceInfo(asNamespace(pkg_name), "S3methods")[, 3L])
+  # R records the call to a method reached by S3 dispatch with the method's
+  # name (e.g., `summary.foo(object)`); it is reported as a call to the generic,
+  # as the user wrote it. A method called directly has no `.Generic`.
+  generic <- get0(".Generic", envir = sys.frame(out_ind), inherits = FALSE)
 
-  if (is_null(pkg_funs)) {
-    return(NULL)
+  if (rlang::is_string(generic)) {
+    out[[1L]] <- as.name(generic)
   }
 
-  e <- sys.call(fn_ind)
-
-  n <- rlang::call_name(e)
-
-  if (is_null(n) || !n %in% pkg_funs) {
-    return(NULL)
-  }
-
-  e
+  out
 }

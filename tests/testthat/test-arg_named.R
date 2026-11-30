@@ -60,3 +60,14 @@ test_that("arg_colnamed() reports both empty and NA column names together", {
                "must not have empty column names or NA values as column names",
                fixed = TRUE)
 })
+
+test_that("arg_colnamed() fails cleanly for 1-D arrays", {
+  # colnames() itself fails on a one-way table
+  tab <- table(c("a", "b", "b"))
+  expect_error(arg_colnamed(tab), "must not have empty column names", fixed = TRUE,
+               class = "rlang_error")
+
+  arr <- array(1:3, dim = 3L, dimnames = list(c("a", "b", "c")))
+  expect_error(arg_colnamed(arr), "must not have empty column names", fixed = TRUE,
+               class = "rlang_error")
+})

@@ -34,12 +34,16 @@
 #' @export
 arg_no_NA <- function(x, .arg = rlang::caller_arg(x), .msg = NULL,
                       .call) {
-  if (anyNA(x)) {
+  # anyNA() fails or warns for objects that are not vectors (e.g., functions and
+  # formulas), which cannot contain NA values
+  if (rlang::is_vector(x) && anyNA(x)) {
     if (is_not_null(.msg)) {
       err(.msg_eval(.msg), .call = .call, .envir = rlang::caller_env())
     }
 
-    if (is_scalar(x)) {
+    # A data frame with one column or a list with one element can contain more
+    # than one NA value
+    if (is_scalar(x) && is.atomic(x)) {
       err("{.arg {(.arg)}} must not be {.val {NA}}",
           .call = .call)
     }
@@ -68,7 +72,7 @@ arg_is_NA <- function(x, .arg = rlang::caller_arg(x), .msg = NULL,
 #' @rdname arg_no_NA
 arg_all_NA <- function(x, .arg = rlang::caller_arg(x), .msg = NULL,
                        .call) {
-  if (!all(is.na(x))) {
+  if (!rlang::is_vector(x) || !all(is.na(x))) {
 
     if (is_not_null(.msg)) {
       err(.msg_eval(.msg), .call = .call, .envir = rlang::caller_env())

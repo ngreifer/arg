@@ -14,3 +14,10 @@ test_that("arg_unique() respects a custom .msg", {
   expect_identical(conditionMessage(rlang::catch_cnd(arg_unique(c(1, 1), .msg = "custom failure"))),
                     "Custom failure.")
 })
+
+test_that("arg_unique() passes objects that are not vectors", {
+  # anyDuplicated() fails on these
+  expect_no_condition(arg_unique(mean))
+  expect_no_condition(arg_unique(quote(x)))
+  expect_no_condition(arg_unique(y ~ x))
+})

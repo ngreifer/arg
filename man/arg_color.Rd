@@ -31,7 +31,7 @@ Returns \code{NULL} invisibly if an error is not thrown.
 Checks whether an argument is a valid color. \code{arg_color()} additionally requires that a single color is supplied. British spellings are supported.
 }
 \details{
-A color specification is considered valid if \code{\link[grDevices:col2rgb]{grDevices::col2rgb()}} returns a matrix when applied to it.
+A color specification is considered valid if \code{\link[grDevices:col2rgb]{grDevices::col2rgb()}} returns a matrix without a warning when applied to it. Numbers outside the range of integers (e.g., \code{Inf}), which \code{col2rgb()} converts to transparent with a warning, are not valid.
 }
 \examples{
 f <- function(z) {

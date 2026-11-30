@@ -29,3 +29,20 @@ test_that("arg_no_NA() family respects a custom .msg", {
   expect_identical(conditionMessage(rlang::catch_cnd(arg_all_NA(1, .msg = "custom all_NA failure"))),
                     "Custom all_NA failure.")
 })
+
+test_that("arg_no_NA() and arg_all_NA() handle objects that are not vectors", {
+  # These cannot contain NA values; anyNA() and is.na() fail or warn on them
+  expect_no_condition(arg_no_NA(mean))
+  expect_no_condition(arg_no_NA(quote(x)))
+  expect_no_condition(arg_no_NA(y ~ x))
+  expect_no_condition(arg_no_NA(new.env()))
+
+  expect_error(arg_all_NA(mean), "must only contain NA values", fixed = TRUE)
+  expect_error(arg_all_NA(y ~ x), "must only contain NA values", fixed = TRUE)
+  expect_error(arg_all_NA(new.env()), "must only contain NA values", fixed = TRUE)
+
+  # Data frames and lists are vectors
+  expect_error(arg_no_NA(data.frame(a = c(1, NA))), "must not contain NA values",
+               fixed = TRUE)
+  expect_no_condition(arg_all_NA(data.frame(a = c(NA, NA))))
+})

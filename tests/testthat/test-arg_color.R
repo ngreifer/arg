@@ -35,3 +35,12 @@ test_that("arg_color() family respects a custom .msg", {
   expect_identical(conditionMessage(rlang::catch_cnd(arg_colours(c("red", "bad"), .msg = "custom colours failure"))),
                     "Custom colours failure.")
 })
+
+test_that("arg_color() rejects numbers that col2rgb() converts to transparent with a warning", {
+  expect_error(arg_color(Inf), "must be a valid color", fixed = TRUE)
+  expect_error(arg_color(2^60), "must be a valid color", fixed = TRUE)
+  expect_error(arg_colors(c(1, Inf)), "valid color", fixed = TRUE)
+
+  # NA is transparent without a warning, so it remains valid
+  expect_no_condition(arg_color(NA))
+})

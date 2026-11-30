@@ -1,0 +1,7 @@
+export(direct, via_anon_lapply, via_lapply, via_do_call, via_handlers,
+       via_closure_helper, via_closure, via_stats, via_nested,
+       check_via_lapply, or_via_lapply, when_via_lapply,
+       wrn_via_lapply, msg_via_lapply, generic, make_toy, via_vectorize,
+       or_internal_check)
+S3method(generic, default)
+S3method(summary, argcalltoy)

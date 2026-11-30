@@ -1,16 +1,18 @@
-make_fail <- function(a0, x) {
+# `env` is the environment in which the check `a0` was written; its function and
+# arguments are found there
+make_fail <- function(a0, x, env) {
   fn <- rlang::call_name(a0)
 
-  a <- match.call(match.fun(fn), a0, expand.dots = FALSE)
+  a <- match.call(eval(a0[[1L]], env), a0, expand.dots = FALSE)
 
   args <- rlang::call_args(a)
   for (i in which(names(args) != "x")) {
-    args[[i]] <- eval.parent(args[[i]])
+    args[[i]] <- eval(args[[i]], env)
   }
 
   if (fn %in% c("arg_and", "arg_or")) {
     new_args <- lapply(args[["..."]], function(j) {
-      j <- .to_arg_fun_call(j, rlang::as_label(args[["x"]]), args[[".arg"]])
+      j <- .to_arg_fun_call(j, rlang::as_label(args[["x"]]), args[[".arg"]], env)
 
       if ("x" %in% names(j)) {
         j <- rlang::call_modify(j, !!!list(x = args[["x"]]))
@@ -22,7 +24,7 @@ make_fail <- function(a0, x) {
         j <- rlang::call_modify(j, !!!list(.call = NULL))
       }
 
-      make_fail(j, x)
+      make_fail(j, x, env)
     })
 
     a[names(a) == "..."] <- NULL

@@ -22,7 +22,7 @@
 #' @export
 arg_unique <- function(x, ..., .arg = rlang::caller_arg(x), .msg = NULL,
                        .call) {
-  if (is_not_null(x) && anyDuplicated(x, ...) != 0) {
+  if (is_not_null(x) && rlang::is_vector(x) && anyDuplicated(x, ...) != 0) {
 
     if (is_not_null(.msg)) {
       err(.msg_eval(.msg), .call = .call, .envir = rlang::caller_env())

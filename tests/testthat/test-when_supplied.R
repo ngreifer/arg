@@ -75,3 +75,36 @@ test_that("when_supplied()/when_not_null() preserve the indented cascade of a ne
                fixed = TRUE)
   expect_match(msg2, paste0("  ", cross, " `z` must only contain NA values"), fixed = TRUE)
 })
+
+test_that("when_supplied() and when_not_null() run every check when one warns", {
+  chk_warn <- function(x, .arg, .call) {
+    warning("odd value")
+    invisible()
+  }
+
+  f <- function(z) when_supplied(z, chk_warn, arg_string)
+  expect_warning(expect_error(f(1), "When `z` is supplied, `z` must be a string",
+                              fixed = TRUE),
+                 "odd value")
+
+  g <- function(z = NULL) when_not_null(z, chk_warn, arg_string)
+  expect_warning(expect_error(g(1), "When `z` is not NULL, `z` must be a string",
+                              fixed = TRUE),
+                 "odd value")
+})
+
+test_that("when_supplied() and when_not_null() find a check function defined where they are called", {
+  chk_pos <- function(x, .arg, .call) {
+    if (!is.numeric(x) || any(x <= 0)) {
+      err("{.arg {(.arg)}} must be positive")
+    }
+  }
+
+  f <- function(z) when_supplied(z, chk_pos)
+  expect_no_condition(f(1))
+  expect_error(f(-1), "When `z` is supplied, `z` must be positive", fixed = TRUE)
+
+  g <- function(z = NULL) when_not_null(z, chk_pos)
+  expect_no_condition(g(1))
+  expect_error(g(-1), "When `z` is not NULL, `z` must be positive", fixed = TRUE)
+})

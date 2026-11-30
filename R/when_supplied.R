@@ -62,10 +62,13 @@ when_supplied <- function(x, ..., .arg = rlang::caller_arg(x), .call) {
     dots <- rlang::call_match(dots_expand = FALSE)[["..."]]
     x_name <- rlang::caller_arg(x)
 
+    # The checks are evaluated, and their functions found, where they were written
+    env <- rlang::caller_env()
+
     for (i in seq_along(dots)) {
-      cnd <- .to_arg_fun_call(dots[[i]], x_name, .arg) |>
-        eval.parent() |>
-        rlang::catch_cnd()
+      cnd <- .to_arg_fun_call(dots[[i]], x_name, .arg, env) |>
+        eval(env) |>
+        rlang::catch_cnd(classes = "error")
 
       if (rlang::cnd_inherits(cnd, "internal_arg_error")) {
         err("", .call = rlang::current_env(), parent = cnd)
@@ -90,10 +93,13 @@ when_not_null <- function(x, ..., .arg = rlang::caller_arg(x), .call) {
     dots <- rlang::call_match(dots_expand = FALSE)[["..."]]
     x_name <- rlang::caller_arg(x)
 
+    # The checks are evaluated, and their functions found, where they were written
+    env <- rlang::caller_env()
+
     for (i in seq_along(dots)) {
-      cnd <- .to_arg_fun_call(dots[[i]], x_name, .arg) |>
-        eval.parent() |>
-        rlang::catch_cnd()
+      cnd <- .to_arg_fun_call(dots[[i]], x_name, .arg, env) |>
+        eval(env) |>
+        rlang::catch_cnd(classes = "error")
 
       if (rlang::cnd_inherits(cnd, "internal_arg_error")) {
         err("", .call = rlang::current_env(), parent = cnd)
@@ -142,14 +148,14 @@ when_not_null <- function(x, ..., .arg = rlang::caller_arg(x), .call) {
                  .frame = .frame)
 }
 
-.to_arg_fun_call <- function(arg_call, x_name, .arg) {
+.to_arg_fun_call <- function(arg_call, x_name, .arg, env) {
   if (!is.call(arg_call) ||
       any_apply(as.list(arg_call), identical, as.name("::")) ||
       any_apply(as.list(arg_call), identical, as.name(":::"))) {
     arg_call <- rlang::call2(arg_call)
   }
 
-  call_fun <- eval.parent(arg_call[[1L]])
+  call_fun <- eval(arg_call[[1L]], env)
 
   fmls <- rlang::fn_fmls_names(call_fun)
 

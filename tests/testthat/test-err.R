@@ -62,8 +62,8 @@ test_that("msg() does not add a period when the message ends in punctuation", {
 
 test_that(".pkg_caller_call() correctly walks a stack containing a global-environment frame", {
   # Defining (not just assigning) the wrapper with envir = globalenv() makes
-  # its closure environment identical to globalenv(), exercising the
-  # globalenv-skip branch inside .pkg_caller_call()'s stack walk.
+  # its closure environment identical to globalenv(), so .pkg_caller_call()
+  # meets a frame labeled "R_GlobalEnv", which is not a loaded namespace.
   eval(quote(.test_err_wrapper_global <- function(x) arg_gt(x, 0)), envir = globalenv())
   on.exit(rm(".test_err_wrapper_global", envir = globalenv()))
 

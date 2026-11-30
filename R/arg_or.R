@@ -83,11 +83,21 @@ arg_or <- function(x, ..., .arg = rlang::caller_arg(x), .msg = NULL, .call) {
     return(invisible())
   }
 
+  # Evaluate `x` before running the checks, so that an error or warning raised
+  # while evaluating it reaches the user as it would from a single check rather
+  # than being taken as the result of the first check
+  if (!missing(x)) {
+    force(x)
+  }
+
   dots <- rlang::call_match(dots_expand = FALSE)[["..."]]
 
   children <- vector("list", ...length())
 
   x_name <- rlang::caller_arg(x)
+
+  # The checks are evaluated, and their functions found, where they were written
+  env <- rlang::caller_env()
 
   # Fast probe pass: evaluate checks recording only pass/fail (err() short-circuits
   # to a message-less condition). If any check passes, return without ever building
@@ -97,9 +107,9 @@ arg_or <- function(x, ..., .arg = rlang::caller_arg(x), .msg = NULL, .call) {
   on.exit(.arg_state$probe <- prev_probe, add = TRUE)
 
   for (i in seq_along(dots)) {
-    cnd <- .to_arg_fun_call(dots[[i]], x_name, .arg) |>
-      eval.parent() |>
-      rlang::catch_cnd()
+    cnd <- .to_arg_fun_call(dots[[i]], x_name, .arg, env) |>
+      eval(env) |>
+      rlang::catch_cnd(classes = "error")
 
     if (!inherits(cnd, "error")) {
       return(invisible())
@@ -122,10 +132,14 @@ arg_or <- function(x, ..., .arg = rlang::caller_arg(x), .msg = NULL, .call) {
 
   .arg_state$probe <- FALSE
 
+  # Every check run below already ran in the probe pass, so its warnings and
+  # messages have been emitted once and are muffled here
   for (i in seq_along(dots)) {
-    cnd <- .to_arg_fun_call(dots[[i]], x_name, .arg) |>
-      eval.parent() |>
-      rlang::catch_cnd()
+    cnd <- .to_arg_fun_call(dots[[i]], x_name, .arg, env) |>
+      eval(env) |>
+      rlang::catch_cnd(classes = "error") |>
+      suppressMessages() |>
+      suppressWarnings()
 
     if (!inherits(cnd, "error")) {
       return(invisible())
@@ -152,12 +166,22 @@ arg_or <- function(x, ..., .arg = rlang::caller_arg(x), .msg = NULL, .call) {
 arg_and <- function(x, ..., .arg = rlang::caller_arg(x), .msg = NULL, .call) {
   force(.arg)
 
+  # Evaluate `x` before running the checks, so that an error or warning raised
+  # while evaluating it reaches the user as it would from a single check rather
+  # than being taken as the result of the first check
+  if (!missing(x)) {
+    force(x)
+  }
+
   dots <- rlang::call_match(dots_expand = FALSE)[["..."]]
 
   children <- vector("list", ...length())
   failed <- rep.int(FALSE, ...length())
 
   x_name <- rlang::caller_arg(x)
+
+  # The checks are evaluated, and their functions found, where they were written
+  env <- rlang::caller_env()
 
   # Fast probe pass: record only pass/fail (err() short-circuits). Unlike arg_or(),
   # every check is scanned -- arg_and() surfaces an internal error from any position
@@ -169,9 +193,9 @@ arg_and <- function(x, ..., .arg = rlang::caller_arg(x), .msg = NULL, .call) {
   any_failed <- FALSE
 
   for (i in seq_along(dots)) {
-    cnd <- .to_arg_fun_call(dots[[i]], x_name, .arg) |>
-      eval.parent() |>
-      rlang::catch_cnd()
+    cnd <- .to_arg_fun_call(dots[[i]], x_name, .arg, env) |>
+      eval(env) |>
+      rlang::catch_cnd(classes = "error")
 
     if (rlang::cnd_inherits(cnd, "internal_arg_error")) {
       if (prev_probe) {
@@ -198,10 +222,14 @@ arg_and <- function(x, ..., .arg = rlang::caller_arg(x), .msg = NULL, .call) {
 
   .arg_state$probe <- FALSE
 
+  # Every check run below already ran in the probe pass, so its warnings and
+  # messages have been emitted once and are muffled here
   for (i in seq_along(dots)) {
-    cnd <- .to_arg_fun_call(dots[[i]], x_name, .arg) |>
-      eval.parent() |>
-      rlang::catch_cnd()
+    cnd <- .to_arg_fun_call(dots[[i]], x_name, .arg, env) |>
+      eval(env) |>
+      rlang::catch_cnd(classes = "error") |>
+      suppressMessages() |>
+      suppressWarnings()
 
     if (rlang::cnd_inherits(cnd, "internal_arg_error")) {
       err("", .call = rlang::current_env(), parent = cnd)
@@ -224,10 +252,12 @@ arg_and <- function(x, ..., .arg = rlang::caller_arg(x), .msg = NULL, .call) {
   ## Build nodes for the passing checks (marked with a tick) by forcing each to
   ## fail via make_fail() so its descriptive message/structure can be recovered.
   for (i in which(!failed)) {
-    cnd <- .to_arg_fun_call(dots[[i]], x_name, .arg) |>
-      make_fail(x) |>
-      eval.parent() |>
-      rlang::catch_cnd()
+    cnd <- .to_arg_fun_call(dots[[i]], x_name, .arg, env) |>
+      make_fail(x, env) |>
+      eval(env) |>
+      rlang::catch_cnd(classes = "error") |>
+      suppressMessages() |>
+      suppressWarnings()
 
     sub_node <- if (inherits(cnd, "error")) cnd[["arg_node"]] else NULL
 

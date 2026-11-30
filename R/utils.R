@@ -2,9 +2,12 @@ is_null <- function(x) {length(unclass(x)) == 0L}
 is_not_null <- function(x) {!is_null(x)}
 
 is_scalar <- function(x) {length(unclass(x)) == 1L}
+# col2rgb() coerces numbers outside the integer range (e.g., Inf) to NA, which
+# it treats as transparent, with a warning; such values are not valid colors
 is_color <- function(x) {
   tryCatch(is.matrix(grDevices::col2rgb(x)),
-           error = function(e) FALSE)
+           error = function(e) FALSE,
+           warning = function(w) FALSE)
 }
 
 check_if_zero <- function(x, tolerance = sqrt(.Machine$double.eps)) {
